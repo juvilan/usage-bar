@@ -8,13 +8,17 @@ const usage = atom({ plugin: 'usage-bar', key: 'usage' } as const, null as Usage
 const warned = atom({ plugin: 'usage-bar', key: 'warned' } as const, [] as Warned)
 
 type Reading = {
-  context: { percent?: number }
+  context: { percent?: number; tokens?: number; window: number }
   rateLimits: readonly { kind: string; percentUsed: number; resetsAt?: string }[]
 }
 
+// the engine's percent when it gives one, else the tokens over the window
+const contextPercent = ({ percent, tokens, window }: Reading['context']) =>
+  percent ?? (tokens !== undefined && window > 0 ? (tokens / window) * 100 : undefined)
+
 const toUsage = (reading: Reading): Usage => ({
   limits: reading.rateLimits.map(({ kind, percentUsed, resetsAt }) => ({ kind, percent: percentUsed, resetsAt })),
-  contextPercent: reading.context.percent,
+  contextPercent: contextPercent(reading.context),
 })
 
 // toast a window the first time it passes the threshold; forget it once it drops back
@@ -70,7 +74,7 @@ export const register: Register = on => {
         })}
         {current.contextPercent !== undefined && (
           <Box key="context">
-            <Text dimColor>{` · ctx ${Math.round(current.contextPercent)}%`}</Text>
+            <Text color={tone(current.contextPercent)}>{` · ctx ${Math.round(current.contextPercent)}%`}</Text>
           </Box>
         )}
       </Box>

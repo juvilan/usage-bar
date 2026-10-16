@@ -18,7 +18,7 @@ export const bar = (percent: number) => {
 }
 
 export const tone = (percent: number) =>
-  percent >= ALERT_AT ? 'error' : percent >= WARN_AT ? 'warning' : undefined
+  percent >= ALERT_AT ? 'error' : percent >= WARN_AT ? 'warning' : 'success'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 

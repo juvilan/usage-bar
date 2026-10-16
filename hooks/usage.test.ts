@@ -7,8 +7,12 @@ const BAND = { plugin: 'usage-bar', component: 'AbovePrompt', props: { hasSurvey
 // 2026-10-16 03:00 UTC = 12:00 KST
 const NOW = Date.UTC(2026, 9, 16, 3, 0)
 
-const measure = (limits: { kind: string; percentUsed: number; resetsAt?: string }[], percent?: number) => ({
-  context: { window: 200000, percent },
+const measure = (
+  limits: { kind: string; percentUsed: number; resetsAt?: string }[],
+  percent?: number,
+  tokens?: number,
+) => ({
+  context: { window: 200000, percent, tokens },
   rateLimits: limits,
   changed: ['rateLimits'],
 }) as never
@@ -32,8 +36,9 @@ test('bar fills by tenths', () => {
   expect(bar(130)).toBe('██████████')
 })
 
-test('tone turns warning at 70 and error at 90', () => {
-  expect(tone(69.9)).toBeUndefined()
+test('tone is success below 70, warning from 70, error from 90', () => {
+  expect(tone(0)).toBe('success')
+  expect(tone(69.9)).toBe('success')
   expect(tone(70)).toBe('warning')
   expect(tone(90)).toBe('error')
 })
@@ -102,4 +107,33 @@ test('crossing 90% toasts once per window until it drops back', async ($, on) =>
   await $.session.measure(measure([{ kind: 'five_hour', percentUsed: 3 }]))
   await $.session.measure(measure([{ kind: 'five_hour', percentUsed: 92 }]))
   expect(toasts).toHaveLength(2)
+})
+
+test('the context percent is worked out from tokens when none is reported', async ($, on) => {
+  fakeEngine(on)
+  await $.session.measure(measure([{ kind: 'five_hour', percentUsed: 10 }], undefined, 80000))
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await ui.find({ key: 'context' }))?.text).toContain('ctx 40%')
+  await ui.unmount()
+})
+
+test('every figure is coloured by how full it is', async ($, on) => {
+  fakeEngine(on)
+  await $.session.measure(measure([
+    { kind: 'five_hour', percentUsed: 12 },
+    { kind: 'seven_day', percentUsed: 75 },
+  ], 95))
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  const colorOf = async (key: string) => {
+    const box = await ui.find({ key })
+    const text = (box?.children as { props?: { color?: string } }[] | undefined)?.find(child => child.props)
+
+    return text?.props?.color
+  }
+  expect(await colorOf('five_hour')).toBe('success')
+  expect(await colorOf('seven_day')).toBe('warning')
+  expect(await colorOf('context')).toBe('error')
+  await ui.unmount()
 })
