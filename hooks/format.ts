@@ -32,3 +32,7 @@ export const formatReset = (iso: string, now: number) => {
     ? `${pad(kst.getUTCHours())}:${pad(kst.getUTCMinutes())}`
     : `${pad(kst.getUTCMonth() + 1)}/${pad(kst.getUTCDate())}`
 }
+
+// one stacked line: name, bar and percent in fixed columns so the lines align
+export const row = (name: string, percent: number) =>
+  `${name.padEnd(3)} ${bar(percent)} ${String(Math.round(percent)).padStart(3)}%`

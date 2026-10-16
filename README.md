@@ -3,7 +3,9 @@
 A Claude Code mod that shows the subscription's usage limits as a band above the prompt:
 
 ```
-5h ██████░░░░ 62% (15:30 리셋) · 7d ███░░░░░░░ 31% (10/20 리셋) · ctx ████░░░░░░ 40%
+5h  ██████░░░░  62%  15:30 리셋
+7d  ███░░░░░░░  31%  10/20 리셋
+ctx ████░░░░░░  40%
 ```
 
 - Each window and the context read green below 70%, yellow from 70% and red from 90%; the first time one passes 90% a toast says so.

@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
 import type { Limit, Usage, Warned } from '../types'
-import { ALERT_AT, bar, formatReset, label, tone } from './format'
+import { ALERT_AT, formatReset, label, row, tone } from './format'
 
 const usage = atom({ plugin: 'usage-bar', key: 'usage' } as const, null as Usage | null)
 const warned = atom({ plugin: 'usage-bar', key: 'warned' } as const, [] as Warned)
@@ -59,22 +59,22 @@ export const register: Register = on => {
     const now = await $.clock.now()
 
     return (
-      <Box flexDirection="row">
-        {current.limits.map((limit, i) => {
+      <Box flexDirection="column">
+        {current.limits.map(limit => {
           const reset = limit.resetsAt === undefined ? undefined : formatReset(limit.resetsAt, now)
 
           return (
             <Box key={limit.kind}>
               <Text color={tone(limit.percent)}>
-                {`${i > 0 ? ' · ' : ''}${label(limit.kind)} ${bar(limit.percent)} ${limit.percent}%`}
-                {reset === undefined ? '' : ` (${reset} 리셋)`}
+                {row(label(limit.kind), limit.percent)}
+                {reset === undefined ? '' : `  ${reset} 리셋`}
               </Text>
             </Box>
           )
         })}
         {current.contextPercent !== undefined && (
           <Box key="context">
-            <Text color={tone(current.contextPercent)}>{` · ctx ${bar(current.contextPercent)} ${Math.round(current.contextPercent)}%`}</Text>
+            <Text color={tone(current.contextPercent)}>{row('ctx', current.contextPercent)}</Text>
           </Box>
         )}
       </Box>
