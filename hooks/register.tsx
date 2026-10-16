@@ -74,7 +74,7 @@ export const register: Register = on => {
         })}
         {current.contextPercent !== undefined && (
           <Box key="context">
-            <Text color={tone(current.contextPercent)}>{` · ctx ${Math.round(current.contextPercent)}%`}</Text>
+            <Text color={tone(current.contextPercent)}>{` · ctx ${bar(current.contextPercent)} ${Math.round(current.contextPercent)}%`}</Text>
           </Box>
         )}
       </Box>

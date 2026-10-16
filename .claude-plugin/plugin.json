@@ -1,1 +1,1 @@
-{ "name": "usage-bar", "version": "0.1.1", "description": "Show the 5-hour and 7-day usage limits as a bar above the prompt", "types": "./types/index.d.ts" }
+{ "name": "usage-bar", "version": "0.1.2", "description": "Show the 5-hour and 7-day usage limits as a bar above the prompt", "types": "./types/index.d.ts" }

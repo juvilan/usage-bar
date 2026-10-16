@@ -80,7 +80,7 @@ test('a measurement draws each window and the context', async ($, on) => {
     expect(five?.text).toContain('██████░░░░ 62%')
     expect(five?.text).toContain('리셋')
     expect((await ui.find({ key: 'seven_day' }))?.text).toContain('31%')
-    expect((await ui.find({ key: 'context' }))?.text).toContain('ctx 40%')
+    expect((await ui.find({ key: 'context' }))?.text).toContain('ctx ████░░░░░░ 40%')
     await ui.unmount()
   }
 })
@@ -114,7 +114,7 @@ test('the context percent is worked out from tokens when none is reported', asyn
   await $.session.measure(measure([{ kind: 'five_hour', percentUsed: 10 }], undefined, 80000))
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect((await ui.find({ key: 'context' }))?.text).toContain('ctx 40%')
+  expect((await ui.find({ key: 'context' }))?.text).toContain('ctx ████░░░░░░ 40%')
   await ui.unmount()
 })
 
